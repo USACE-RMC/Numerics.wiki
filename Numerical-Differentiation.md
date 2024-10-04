@@ -14,3 +14,8 @@ where $h$ represents a small change in $\theta$. The step size $h$ can be user-d
 \end{equation}
 ```
 where $x$ is the input parameter and $\epsilon$ is double precision machine epsilon. 
+
+
+# Gradient
+
+# Hessian
