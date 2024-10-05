@@ -1,2 +1,1 @@
-# Wiki
 This Wiki aims to provide examples of how to implement key classes and methods in the ***Numerics*** package. It will be updated with new examples as time permits. In the meantime, the repository contains a unit testing library with over 1,000 tests. Please refer to these tests for additional examples of using the classes and methods in the library.
