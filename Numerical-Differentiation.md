@@ -1,20 +1,50 @@
 # Derivative
-The numerical derivative is computed using the two-point formula:
+In ***Numerics***, the derivative is evaluated using the two-point formula:
 ```math
-\frac{\partial f}{\partial \theta} = \frac{f(\theta + h) - f(\theta - h)}{2h}
+\frac{df}{dx} = \frac{f(x + h) - f(x - h)}{2h}
 ```
-where $h$ represents a small change in $\theta$. The step size $h$ can be user-defined, or by default it is automatically determined according to the magnitude of the function input parameter:
+where $x$ is the input point and $h$ represents a small change in $x$. By default, the step size $h$ is automatically determined according to the magnitude of $x$:
 ```math
 \begin{equation}
   h =
     \begin{cases}
-      |x|\cdot\epsilon^\frac{1}{2}  & x \neq 0\\
+      \mid x \mid \cdot \epsilon^\frac{1}{2}  & x \neq 0\\
       \epsilon^\frac{1}{2}  & x = 0\\
     \end{cases}       
 \end{equation}
 ```
-where $x$ is the input parameter and $\epsilon$ is double precision machine epsilon. 
+where $\epsilon$ is double precision machine epsilon. The step size $h$ can also be user-defined. 
 
+For example, consider the simple function:
+```math
+f(x)=x^3
+```
+Differentiating with respect to $x$ gives:
+```math
+\frac{df}{dx} =3x^2
+```
+Evaluating the function at $x=2$ yields a derivative equal to 12:
+```math
+\frac{df}{dx} =3\cdot2^2 = 12
+```
+Now, let's implement this in ***Numerics***. First, we need to reference Numerics and the Mathematic namespace:
+```cs
+using Numerics.Mathematics;
+```
+Next, create the test function:
+```cs
+/// <summary>
+/// Test function of x^3
+/// </summary>
+public double FX(double x)
+{
+    return Math.Pow(x, 3d);
+}
+```
+And then compute the derivative using the NumericalDerivative class:
+```cs
+double dFdx = NumericalDerivative.Derivative(FX, 2d); // 12
+```
 
 # Gradient
 
