@@ -47,5 +47,12 @@ double dFdx = NumericalDerivative.Derivative(FX, 2.0); // 12
 ```
 
 # Gradient
+The gradient is a vector of first-order partial derivatives of a scalar-valued function: 
+```math
+\frac{\partial f}{\partial \theta_i} (i=1, 2, \ldots , n)
+```
+where $\theta$ is a vector of function inputs. 
+
+# Jacobian
 
 # Hessian
