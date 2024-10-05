@@ -43,7 +43,7 @@ public double FX(double x)
 ```
 And then compute the derivative using the NumericalDerivative class:
 ```cs
-double dFdx = NumericalDerivative.Derivative(FX, 2d); // 12
+double dFdx = NumericalDerivative.Derivative(FX, 2.0); // 12
 ```
 
 # Gradient
