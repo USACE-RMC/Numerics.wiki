@@ -79,7 +79,7 @@ public double FXYZ(double[] x)
 ```
 And then compute the gradient:
 ```cs
-double dFdx = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}; // {12, 32, 80}
+double dFdx = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); // {12, 32, 80}
 ```
 
 # Jacobian
