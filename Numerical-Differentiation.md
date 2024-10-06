@@ -88,7 +88,8 @@ public double FXYZ(double[] x)
 ```
 And then compute the gradient:
 ```cs
-double[] gradient = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); // {12.000000019411923, 32.000000014301264, 79.999999754774166}
+double[] gradient = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); 
+// {12.000000019411923, 32.000000014301264, 79.999999754774166}
 ```
 # Hessian
 The Hessian is a square matrix of second-order partial derivatives of a scalar-valued function:
