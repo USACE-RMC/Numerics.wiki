@@ -45,14 +45,14 @@ public double FX(double x)
 ```
 And then compute the derivative using the _NumericalDerivative_ class and the _Derivative_ method, which uses the two-point formula:
 ```cs
-double dFdx = NumericalDerivative.Derivative(FX, 2); // 12
+double dFdx = NumericalDerivative.Derivative(FX, 2); // 11.999999949167176
 ```
 The accuracy of numerical differentiation depends on the smoothness of the function and the step size. For functions with discontinuities or sharp gradients, the two-point formula might not accurately capture the derivative at those points. If the function changes rapidly, a larger step size might miss important details.   
 
 The ***Numerics*** library also provides Ridder's method for computing the numerical derivative, which can be more accurate than the two-point method in some cases. This method also outputs an estimate of the error in the derivative:
 
 ```cs
-double dFdx = NumericalDerivative.RiddersMethod(FX, 2, out var err); // 12
+double dFdx = NumericalDerivative.RiddersMethod(FX, 2, out var err); // 11.99999994392223
 ```
 
 # Gradient
@@ -88,7 +88,7 @@ public double FXYZ(double[] x)
 ```
 And then compute the gradient:
 ```cs
-double[] gradient = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); // {12, 32, 80}
+double[] gradient = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); // {12.000000019411923, 32.000000014301264, 79.999999754774166}
 ```
 # Hessian
 The Hessian is a square matrix of second-order partial derivatives of a scalar-valued function:
@@ -124,9 +124,9 @@ Evaluating the function at $x=2$, $y=2$, and $z=2$ yields:.
 Now, to compute the Hessian in ***Numerics***, simply do the following:
 ```cs
 double[,] hessian = NumericalDerivative.Hessian(FXYZ, new double[] {2, 2, 2}); 
-// {12, 0, 0}
-// {0, 48, 0}
-// {0, 0, 160}
+// {12.000009765258449, 8.5443864603330376E-06, 0}
+// {8.5443864603330376E-06, 48.000004883487954, 0}
+// {0, 0, 159.99999349326262}
 ```
 Now, consider another example where the function variables interact:
 ```math
@@ -161,6 +161,6 @@ public double FXY(double[] x)
 Now, compute the Hessian using ***Numerics***:
 ```cs
 double[,] hessian = NumericalDerivative.Hessian(FXY, new double[] {1, 2}); 
-// {12, -2}
-// {-2, -480}
+// {11.999941410166766, -2.000001627543075}
+// {-2.000001627543075, -480.00004883487958}
 ```
