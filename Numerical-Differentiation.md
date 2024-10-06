@@ -81,7 +81,8 @@ And then compute the gradient:
 ```cs
 double dFdx = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}); // {12, 32, 80}
 ```
-
-# Jacobian
-
 # Hessian
+The Hessian is a square matrix of second-order partial derivatives of a scalar-valued function:
+```math
+\symbf{H}_{i,j} = \frac{\partial^2 f}{\partial x_i\partial x_j}
+```
