@@ -144,7 +144,7 @@ Taking the second-order derivatives with respect to each variable gives:
 ```math
 \frac{\partial^2 f}{\partial x^2} =6x  \quad \frac{\partial^2 f}{\partial x \partial y} = \frac{\partial^2 f}{\partial y \partial x} = -2 \quad \frac{\partial^2 f}{\partial y^2} = -30y^4
 ```
-Evaluating the function at $x=2$, $y=2$, yields:. 
+Evaluating the function at $x=2$ and $y=2$ yields:. 
 ```math
 \frac{\partial^2 f}{\partial x^2} =6\cdot2=12  \quad \quad \frac{\partial^2 f}{\partial y^2} =-30\cdot2^4=-480
 ```
