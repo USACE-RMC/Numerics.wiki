@@ -44,5 +44,8 @@ Increasing the number of steps will increase the accuracy. Let's compute it agai
 ```cs
 double result = Integration.TrapezoidalRule(FX, 0, 1, 1000); // 0.25000025000000053
 ```
+We can see that this is much more precise. 
+
+The ***Numerics*** library also provides more sophisticated, adaptive integration routines. 
 
 # Multidimensional Integration
