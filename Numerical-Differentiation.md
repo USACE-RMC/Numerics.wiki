@@ -38,20 +38,49 @@ Next, create the test function:
 /// </summary>
 public double FX(double x)
 {
-    return Math.Pow(x, 3d);
+    return Math.Pow(x, 3);
 }
 ```
 And then compute the derivative using the NumericalDerivative class:
 ```cs
-double dFdx = NumericalDerivative.Derivative(FX, 2.0); // 12
+double dFdx = NumericalDerivative.Derivative(FX, 2); // 12
 ```
 
 # Gradient
 The gradient is a vector of first-order partial derivatives of a scalar-valued function: 
 ```math
-\frac{\partial f}{\partial \theta_i} (i=1, 2, \ldots , n)
+\nabla f = \frac{\partial f}{\partial x_i} (i=1, 2, \ldots , n)
 ```
-where $\theta$ is a vector of function inputs. 
+For example, consider a function with three variables:
+```math
+f(x,y,z)=x^3+y^4+z^5
+```
+Differentiating with respect to each variable gives:
+```math
+\frac{\partial f}{\partial x} =3x^2  \quad \frac{\partial f}{\partial y} =4y^3 \quad \frac{\partial f}{\partial z} =5z^4
+```
+Evaluating the function at $x=2$, $y=2$, and $z=2$ yields partial derivatives equal to $12$, $32$, and $80$, respectively. 
+```math
+\frac{\partial f}{\partial x} =3\cdot2^2=12  \quad \frac{\partial f}{\partial y} =4\cdot2^3=32 \quad \frac{\partial f}{\partial z} =5\cdot2^4=80
+```
+The gradient is the vector of the first-order partial derivatives:
+```math
+\nabla f = \{ \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}, \frac{\partial f}{\partial z} \} = \{ 12, 32, 80\}
+```
+Using ***Numerics***, create the test function:
+```cs
+/// <summary>
+/// Test function of f(x,y,z)
+/// </summary>
+public double FXYZ(double[] x)
+{
+    return Math.Pow(x[0], 3) + Math.Pow(x[1], 4) + Math.Pow(x[2], 5);
+}
+```
+And then compute the gradient:
+```cs
+double dFdx = NumericalDerivative.Gradient(FXYZ, new double[] {2, 2, 2}; // {12, 32, 80}
+```
 
 # Jacobian
 
