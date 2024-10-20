@@ -99,15 +99,14 @@ using Numerics.Distributions;
 ```
 Then, using the ASR method, follow these steps:
 ```cs
-// Create the Gamma distribution to integrate
+// Create the Gamma distribution and set the integration limits
 var gamma = new GammaDistribution(10, 5);
-// Set integration limits
 double a = gamma.InverseCDF(1E-16);
 double b = gamma.InverseCDF(1 - 1E-16); 
 // Create the integrand function
 double I(double x)
 {
-  return x * gamma.PDF(x);
+    return x * gamma.PDF(x);
 }
 // Perform integration
 var asr = new AdaptiveSimpsonsRule(I, a, b);
