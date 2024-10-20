@@ -81,7 +81,6 @@ double result = agl.Result; // 0.24999999999999997
 ```
 The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1e^{-8}$. 
 
-### Mean of the Gamma Distribution
 For a more challenging test problem, let's compute the mean of a Gamma distribution with a scale of $\theta = 10$ and shape $\kappa = 5$. The true mean is $\theta \cdot \kappa = 50$.  The probability density function (PDF) of the Gamma distribution is as follows:
 ```math
 f(x) = \frac{1}{\Gamma(\kappa)\theta^{\kappa}}x^{\kappa-1}e^{-\frac{x}{\theta}}
