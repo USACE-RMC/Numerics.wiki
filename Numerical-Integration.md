@@ -3,7 +3,7 @@ Numerical integration, also known as numerical quadrature, is a fundamental tech
 # Single Dimension Integration
 The ***Numerics*** library provides several methods for performing numerical integration on single dimensional integrands. Each algorithm computes an approximation to a definite integral of the form:
 ```math
-I = \int_{a}^{b}f(x)  \cdot dx
+I = \int\limits_{a}^{b}f(x)  \cdot dx
 ```
 For the first example, let's consider a simple function with a single variable:
 ```math
@@ -11,15 +11,15 @@ f(x)=x^3
 ```
 Integrating from $a=0$ to $b=1$ yields the exact solution:
 ```math
-\int_{0}^{1}f(x)  \cdot dx = \frac{1}{4}x^4 \biggr|_0^1 = \frac{1}{4} \cdot 1^4 - 0 = 0.25
+\int\limits_{0}^{1}f(x)  \cdot dx = \frac{1}{4}x^4 \biggr|_0^1 = \frac{1}{4} \cdot 1^4 - 0 = 0.25
 ```
 Definite integrals can be numerically solved using Riemann sums, such as the trapezoidal rule. This method works by approximating the region under the function $f(x)$ as a trapezoid and calculating its area:
 ```math
-I =\int_{0}^{1}f(x) \cdot  dx \approx \left(\frac{f(a) + f(b)}{2} \right)\cdot(b-a)
+I =\int\limits_{0}^{1}f(x) \cdot  dx \approx \left(\frac{f(a) + f(b)}{2} \right)\cdot(b-a)
 ```
 This approximation can be improved by partitioning (or binning) the integration interval $[a,b]$ and then applying the trapezoidal rule to each subinterval and summing the results:
 ```math
-I =\int_{0}^{1}f(x) \cdot dx \approx \sum_{i=1}^{N} \left(\frac{f(x_{i-1}) + f(x_i)}{2} \right)\cdot(x_i-x_i)
+I =\int\limits_{0}^{1}f(x) \cdot dx \approx \sum_{i=1}^{N} \left(\frac{f(x_{i-1}) + f(x_i)}{2} \right)\cdot(x_i-x_i)
 ```
 
 Now, let's implement this in ***Numerics***. First, we need to reference _Integration_ namespace:
@@ -55,7 +55,7 @@ The ***Numerics*** library provides two adaptive integration routines: the Adapt
 
 The Adaptive Simpson’s Rule (ASR) algorithm subdivides the integration interval recursively until a user-defined tolerance is achieved. In each subinterval, Simpson’s Rule is used to approximate the region under the function $f(x)$ as a weighted average of the trapezoidal and midpoint methods:
 ```math
-I =\int_{a}^{b}f(x) \cdot dx \approx \left[f(a) + 4 \cdot f \left(\frac{a+b}{2} \right) + f(b) \right]\cdot \left(\frac{b-a}{6} \right)
+I =\int\limits_{a}^{b}f(x) \cdot dx \approx \left[f(a) + 4 \cdot f \left(\frac{a+b}{2} \right) + f(b) \right]\cdot \left(\frac{b-a}{6} \right)
 ```
 The criterion for determining when to stop subdividing an interval is:
 ```math
@@ -88,7 +88,7 @@ f(x) = \frac{1}{\Gamma(\kappa)\theta^{\kappa}}x^{\kappa-1}e^{-\frac{x}{\theta}}
 ```
 The mean of a probability distribution is computed as:
 ```math
-\mu = \mathbb{E}[X] = \int_{-\infty}^{\infty} x \cdot f(x) \cdot  dx
+\mu = \mathbb{E}[X] = \int\limits_{-\infty}^{\infty} x \cdot f(x) \cdot  dx
 ```
 
 
@@ -117,6 +117,28 @@ double result = asr.Result; // 50.000000004866415
 The ASR method requires $365$ function evaluations to reach convergence. 
 
 # Multidimensional Integration
+Multidimensional integration, also known as multiple or multivariate integration, involves evaluating integrals over functions of more than one variable. Instead of integrating over a single interval, as in one-dimensional integration, you integrate over a region in a multidimensional space. This is commonly used in fields like physics, engineering, and statistics where systems often depend on multiple variables.
+
+Solving multidimensional integrals is computationally demanding. If traditional, nonadaptive numerical integration techniques were used, the solution would require $K^D$ iterations, where $K$ is the number of integration steps (or bins) and $D$ is the number of dimensions. If there were $100$ integration steps and $5$ dimensions, the solution would need $10$ billion iterations. 
+
+To avoid these computation limitations, the ***Numerics*** library provides three multidimensional integration routines: Monte Carlo, Miser, and VEGAS. Each algorithm computes an approximation to a definite integral of the form:
+
+$$ I = \int\limits_{a_1}^{b_1} \cdots \int\limits_{a_D}^{b_D} f(x_1, \cdots ,x_D)  \cdot dx_1 \cdots dx_D $$
+
+## Monte Carlo Integration
+
+## Miser - Adaptive Stratified Sampling
+The Miser integration algorithm is a type of adaptive Monte Carlo method designed for efficient evaluation of multidimensional integrals. It is particularly well-suited for integrands that exhibit regions of high variance, as it allocates more samples to areas where the integrand contributes more to the total integral. The algorithm combines the flexibility of Monte Carlo integration with adaptive subdivision techniques to enhance accuracy and efficiency in complex, high-dimensional problems. For more details on the Miser algorithm, see [[2]](#2). 
+
+## VEGAS - Adaptive Importance Sampling
+The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space. It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
+
+Key Features of the VEGAS Method:
+1. **Importance Sampling:** VEGAS employs importance sampling to focus the integration effort on regions where the integrand contributes most significantly to the integral. This helps to improve the accuracy of the integral estimate while reducing variance.
+
+2. **Adaptive Grid:** The algorithm adapts the sampling grid based on the characteristics of the integrand. It divides the integration domain into smaller subregions, and the sampling density is adjusted according to the estimated contribution of each region to the overall integral.
+
+3. **Iterative Approach:** VEGAS works in iterations, refining the sampling strategy with each pass. In the first iteration, a uniform grid is typically used. After evaluating the integrand, the method estimates the probability distribution of the function values, allowing the grid to be adjusted in subsequent iterations to better capture areas with higher contributions.
 
 # References
 <a id="1">[1]</a> 
@@ -124,3 +146,12 @@ P. J. Davis and P. Rabinowitz, Methods of Numerical Integration, 2nd ed., Mineol
 
 <a id="2">[2]</a> 
 W. H. Press, S. A. Teukolsky, W. T. Vetterling and B. P. Flannery, Numerical Recipes: The Art of Scientific Computing., 3rd ed., Cambridge, UK: Cambridge University Press, 2017. 
+
+<a id="3">[3]</a> 
+A. Ciric, A Guide to Monte Carlo & Quantum Monte Carlo Methods, Createspace Independent Publishing Platform, 2016. 
+
+<a id="4">[4]</a> 
+G. Lepage, "A New Algorithm for Adaptive Multidimensional Integration," Journal of Computational Physics, vol. 27, no. 1, pp. 192-203, 1978. 
+
+<a id="5">[5]</a> 
+G. Lepage, "VEGAS: An Adaptive Multidimensional Integration Program," Cornell University, 1980.
