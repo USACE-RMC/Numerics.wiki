@@ -110,7 +110,7 @@ double I(double x)
 }
 // Perform integration
 var asr = new AdaptiveSimpsonsRule(I, a, b);
-ast.Integrate();
+asr.Integrate();
 double result = asr.Result; // 50.000000004866415
 
 ```
