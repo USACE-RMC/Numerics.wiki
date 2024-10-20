@@ -139,7 +139,7 @@ Key Concepts of the Miser Algorithm:
 For more details on the stratified sampling and the Miser algorithm, see [[2]](#2) and [[3]](#3). 
 
 ## Adaptive Importance Sampling
-The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space [[4]](#4)[[5]](#5). It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
+The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space [[4]](#4) [[5]](#5). It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
 
 Key Features of the VEGAS Algorithm:
 1. **Importance Sampling:** VEGAS employs importance sampling to focus the integration effort on regions where the integrand contributes most significantly to the integral. This helps to improve the accuracy of the integral estimate while reducing variance.
