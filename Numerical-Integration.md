@@ -126,18 +126,29 @@ $$ I = \int\limits_{a_1}^{b_1} \cdots \int\limits_{a_D}^{b_D} f(x_1, \cdots ,x_D
 
 ## Monte Carlo Integration
 
-## Miser - Adaptive Stratified Sampling
-The Miser integration algorithm is a type of adaptive Monte Carlo method designed for efficient evaluation of multidimensional integrals. It is particularly well-suited for integrands that exhibit regions of high variance, as it allocates more samples to areas where the integrand contributes more to the total integral. The algorithm combines the flexibility of Monte Carlo integration with adaptive subdivision techniques to enhance accuracy and efficiency in complex, high-dimensional problems. For more details on the Miser algorithm, see [[2]](#2). 
+## Adaptive Stratified Sampling
+The Miser integration algorithm is a type of adaptive Monte Carlo method designed for efficient evaluation of multidimensional integrals. It is particularly well-suited for integrands that exhibit regions of high variance, as it allocates more samples to areas where the integrand contributes more to the total integral. The algorithm combines the flexibility of Monte Carlo integration with adaptive subdivision techniques to enhance accuracy and efficiency in complex, high-dimensional problems. 
 
-## VEGAS - Adaptive Importance Sampling
-The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space. It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
+Key Concepts of the Miser Algorithm:
+1. **Monte Carlo Integration:** The basic idea of Monte Carlo integration is to approximate the value of a multidimensional integral by randomly sampling points in the domain and averaging the function values at those points. However, this approach can be inefficient if the function has regions where the integrand varies significantly, leading to poor convergence.
 
-Key Features of the VEGAS Method:
+2. **Adaptive Subdivision:** Miser improves upon basic Monte Carlo integration by recursively subdividing the integration domain into smaller regions. The algorithm then allocates more samples to the subregions where the integrand has higher variance, focusing computational resources where they are most needed.
+
+3. **Variance-Based Sampling:** The Miser algorithm estimates the variance of the integrand in different subregions. Subregions with higher variance are given a greater proportion of the total samples. This reduces the error by refining the integral in the parts of the domain that contribute the most to the integral’s value.
+
+For more details on the stratified sampling and the Miser algorithm, see [[2]](#2) and [[3]](#3). 
+
+## Adaptive Importance Sampling
+The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space [[4]](#4)[[5]](#5). It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
+
+Key Features of the VEGAS Algorithm:
 1. **Importance Sampling:** VEGAS employs importance sampling to focus the integration effort on regions where the integrand contributes most significantly to the integral. This helps to improve the accuracy of the integral estimate while reducing variance.
 
 2. **Adaptive Grid:** The algorithm adapts the sampling grid based on the characteristics of the integrand. It divides the integration domain into smaller subregions, and the sampling density is adjusted according to the estimated contribution of each region to the overall integral.
 
 3. **Iterative Approach:** VEGAS works in iterations, refining the sampling strategy with each pass. In the first iteration, a uniform grid is typically used. After evaluating the integrand, the method estimates the probability distribution of the function values, allowing the grid to be adjusted in subsequent iterations to better capture areas with higher contributions.
+
+For more details on the importance sampling and the VEGAS algorithm, see [[2]](#2) and [[3]](#3). 
 
 # References
 <a id="1">[1]</a> 
