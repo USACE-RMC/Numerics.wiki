@@ -148,7 +148,7 @@ The standard error of the Monte Carlo estimate is given by:
 ```
 The error of the Monte Carlo estimate decreases inversely with the square root of the number of samples $N$, meaning that as $N$ increases, the estimate becomes more accurate. 
 
-A classic example is computing %\pi$ using Monte Carlo integration. The integrand function is:
+A classic example is computing $\pi$ using Monte Carlo integration. The integrand function is:
 ```math
 f(x, y) = 
 \begin{cases}
