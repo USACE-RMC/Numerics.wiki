@@ -206,6 +206,19 @@ Key Concepts of the Miser Algorithm:
 
 For more details on the stratified sampling and the Miser algorithm, see [[2]](#2) and [[3]](#3). 
 
+Now, let's solve the $\pi$ test function using Miser with $N=100,000$ iterations:
+```cs
+var a = new double[] { -1, -1 };
+var b = new double[] { 1, 1 };
+var miser = new Miser(PI, 2, a, b);
+miser.Random = new MersenneTwister(12345); // Set the random number generator for repeatability
+miser.MaxIterations = 100000;
+miser.Integrate();
+var result = miser.Result; // 3.1420673978501474
+// Standard Error: 0.0011021039112025584
+```
+With the same number of samples, Miser produces a more accurate result with smaller variance than basic Monte Carlo integration.
+
 ## Adaptive Importance Sampling
 The VEGAS integration method is a Monte Carlo-based numerical integration technique designed for efficiently evaluating high-dimensional integrals, particularly when dealing with functions that have significant variability in certain regions of the integration space [[4]](#4) [[5]](#5). It is widely used in computational physics and other fields requiring the evaluation of complex integrals.
 
