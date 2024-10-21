@@ -71,7 +71,7 @@ var asr = new AdaptiveSimpsonsRule(FX3, 0, 1);
 asr.Integrate();
 double result = asr.Result; // 0.25
 ```
-For this simple test function, the ASR method requires only $5$ function evaluations to converge with an absolute and relative tolerance of $1\mathrm{e}{-8}$. It should be noted that the ASR method gives exact results for 3rd degree (or less) polynomials.
+For this simple test function, the ASR method requires only $5$ function evaluations to converge with an absolute and relative tolerance of $1 \times 10^{-8}$. It should be noted that the ASR method gives exact results for 3rd degree (or less) polynomials.
 
 Alternatively, we can use the AGL method as follows:
 ```cs
@@ -79,7 +79,7 @@ var agl = new AdaptiveGaussLobatto(FX3, 0, 1);
 agl.Integrate();
 double result = agl.Result; // 0.24999999999999997
 ```
-The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1\mathrm{e}{-8}$. 
+The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1 \times 10^{-8}$. 
 
 For a more challenging test problem, let's compute the mean of a Gamma distribution with a scale of $\theta = 10$ and shape $\kappa = 5$. The true mean of the distribution is given by:
 ```math
@@ -230,6 +230,71 @@ Key Features of the VEGAS Algorithm:
 3. **Iterative Approach:** VEGAS works in iterations, refining the sampling strategy with each pass. In the first iteration, a uniform grid is typically used. After evaluating the integrand, the method estimates the probability distribution of the function values, allowing the grid to be adjusted in subsequent iterations to better capture areas with higher contributions.
 
 For more details on the importance sampling and the VEGAS algorithm, see [[2]](#2) and [[3]](#3). 
+
+Now, let's solve the $\pi$ test function using VEGAS. The VEGAS method requires the integrand function to take a point $x$ and an importance sampling weight $w$ as inputs. For this example, we will reuse the previous test function without utilizing the weight value: 
+```cs
+var a = new double[] { -1, -1 };
+var b = new double[] { 1, 1 };
+var vegas = new Vegas((x, w) => { return PI(x); }, 2, a, b);
+vegas.Random = new MersenneTwister(12345); // Set the random number generator for repeatability
+vegas.Integrate();
+var result = vegas.Result; // 3.1418009008273735
+// Standard Error: 0.0021254440306027445
+```
+In ***Numerics***, the VEGAS method iteratively adapts and refines the grid until convergence to a relative tolerance of $1 \times 10^{-3}$ is achieved. For this test problem, only $19,600$ function evaluations are required to reach convergence. 
+
+For a more challenging test, let's compute the mean of the sum of independent Normal distributions. The multidimensional integrand function can be written as
+```math
+f(x_1, \cdots ,x_D) = \sum_{k=1}^{D} x_k \cdot \prod_{k=1}^{D} \phi (x_k | \mu_k, \sigma_k)
+```
+where $\phi(\cdot)$ is the PDF of the $k$-th Normal distribution with a mean $\mu_k$ and standard deviation $\sigma_k$. The exact solution for the mean of the sum of these random variables is:
+```math
+E[X] = \sum_{k=1}^{D} \mu_k
+```
+For this test, we use five Normal distributions with means $\mu = [10, 30, 17, 99, 68]$ and standard deviations $\sigma = [2, 15, 5, 14, 7]$. Therefore, the exact solution is:
+```math
+E[X] = 10+30+17+99+68=224
+```
+Here's how we can implement this in the ***Numerics*** library. First, we need to reference the _Integration_ and _Distributions_ namespaces:
+```cs
+using Numerics.Mathematics.Integration;
+using Numerics.Distributions;
+```
+Then, follow these steps:
+```cs
+// Create the Normal distributions and set the integration limits
+var mu = new double[] { 10, 30, 17, 99, 68 };
+var sigma = new double[] { 2, 15, 5, 14, 7 };
+var dists = new Normal[5];
+var min = new double[5];
+var max = new double[5];
+for (int i = 0; i < 5; i++)
+{
+    dists[i] = new Normal(mu[i], sigma[i]);
+    min[i] = dists[i].InverseCDF(1E-16); // Lower limit based on a very small cumulative probability
+    max[i] = dists[i].InverseCDF(1 - 1E-16); // Upper limit based on a near-1 cumulative probability
+}
+
+// Define the integrand function
+double SumOfNormals(double[] x, double w)
+{
+    double sum = 0;
+    double prod = 1;
+    for (int i = 0; i < mu.Length; i++)
+    {
+        sum += x[i];
+        prod *= dists[i].PDF(x[i]);
+    }
+    return sum * prod;
+}
+
+// Perform the integration
+var vegas = new Vegas(SumOfNormals, 5, min, max);
+vegas.Integrate();
+var result = vegas.Result; // 224.07455771892427
+// Standard Error: 0.222433294342273
+```
+For this more complex test problem, $468,750$ function evaluations are required to achieve convergence. 
 
 # References
 <a id="1">[1]</a> 
