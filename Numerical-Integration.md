@@ -22,7 +22,7 @@ This approximation can be improved by partitioning (or binning) the integration 
 I =\int\limits_{0}^{1}f(x) \cdot dx \approx \sum_{i=1}^{N} \left(\frac{f(x_{i-1}) + f(x_i)}{2} \right)\cdot(x_i-x_i)
 ```
 
-Now, let's implement this in ***Numerics***. First, we need to reference _Integration_ namespace:
+Now, let's implement this in ***Numerics***. First, we need to reference the _Integration_ namespace:
 ```cs
 using Numerics.Mathematics.Integration;
 ```
@@ -81,17 +81,19 @@ double result = agl.Result; // 0.24999999999999997
 ```
 The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1\mathrm{e}{-8}$. 
 
-For a more challenging test problem, let's compute the mean of a Gamma distribution with a scale of $\theta = 10$ and shape $\kappa = 5$. The true mean is $\theta \cdot \kappa = 50$.  The probability density function (PDF) of the Gamma distribution is as follows:
+For a more challenging test problem, let's compute the mean of a Gamma distribution with a scale of $\theta = 10$ and shape $\kappa = 5$. The true mean of the distribution is given by:
+```math
+\mu = \theta \cdot \kappa = 50
+```
+The probability density function (PDF) of the Gamma distribution is:
 ```math
 f(x) = \frac{1}{\Gamma(\kappa)\theta^{\kappa}}x^{\kappa-1}e^{-\frac{x}{\theta}}
 ```
-The mean of a probability distribution is computed as:
+The mean of a continuous probability distribution is computed as:
 ```math
-\mu = \mathbb{E}[X] = \int\limits_{-\infty}^{\infty} x \cdot f(x) \cdot  dx
+\mu = \mathbb{E} [X] = \int\limits_{-\infty}^{\infty} x \cdot f(x) \cdot  dx
 ```
-
-
-Now, let's implement this in ***Numerics***. First, we need to reference _Integration_ and _Distributions_ namespaces:
+Now, let's implement this in ***Numerics***. First, we need to reference the _Integration_ and _Distributions_ namespaces:
 ```cs
 using Numerics.Mathematics.Integration;
 using Numerics.Distributions;
@@ -100,14 +102,16 @@ Then, using the ASR method, follow these steps:
 ```cs
 // Create the Gamma distribution and set the integration limits
 var gamma = new GammaDistribution(10, 5);
-double a = gamma.InverseCDF(1E-16);
-double b = gamma.InverseCDF(1 - 1E-16); 
-// Create the integrand function
+double a = gamma.InverseCDF(1E-16); // Lower limit based on a very small cumulative probability
+double b = gamma.InverseCDF(1 - 1E-16); // Upper limit based on a near-1 cumulative probability
+
+// Define the integrand function
 double I(double x)
 {
     return x * gamma.PDF(x);
 }
-// Perform integration
+
+// Perform the integration
 var asr = new AdaptiveSimpsonsRule(I, a, b);
 asr.Integrate();
 double result = asr.Result; // 50.000000004866415
@@ -122,19 +126,83 @@ Solving multidimensional integrals is computationally demanding. If traditional,
 
 To avoid these computation limitations, the ***Numerics*** library provides three multidimensional integration routines: Monte Carlo, Miser, and VEGAS. Each algorithm computes an approximation to a definite integral of the form:
 
-$$ I = \int\limits_{a_1}^{b_1} \cdots \int\limits_{a_D}^{b_D} f(x_1, \cdots ,x_D)  \cdot dx_1 \cdots dx_D $$
+```math
+I = \int\limits_{a_1}^{b_1} \cdots \int\limits_{a_D}^{b_D} f(x_1, \cdots ,x_D)  \cdot dx_1 \cdots dx_D
+```
 
 ## Monte Carlo Integration
+The basic idea of Monte Carlo integration is to approximate the value of a multidimensional integral by randomly sampling points in the domain and averaging the function values at those points. Consider a two-dimensional integral over a square region $[a_1, b_1] \times [a_2, b_2]$:
+```math
+I = \int\limits_{a_1}^{b_1} \int\limits_{a_2}^{b_2} f(x,y)  \cdot dx \cdot dy
+```
+The Monte Carlo method proceeds as follows:
+1. **Generate Random Points:** Randomly sample $N$ points $x_i, y_i$ within the square. For uniform sampling, these points will be evenly distributed across the integration domain $\Omega$.
+2. **Evaluate the Function:** Compute value of the integrand $f(x_i, y_i)$ at each of the randomly sampled points.
+3. **Estimate the integral:** Average the function values over the $N$ samples and multiply by the volume $V=(b_1-a_1)\cdot(b_2-a_2)$ of the integration domain to approximate the integral:
+```math
+I = \frac{1}{N} \sum_{i=1}^{N} f(x,y)  \cdot V
+```
+The standard error of the Monte Carlo estimate is given by:
+```math
+\sigma = V \cdot \sqrt{ \frac{1}{N} \sum_{i=1}^{N} \left( f(x,y)^2 - I^2 \right) }
+```
+The error of the Monte Carlo estimate decreases inversely with the square root of the number of samples $N$, meaning that as $N$ increases, the estimate becomes more accurate. 
+
+A classic example is computing %\pi$ using Monte Carlo integration. The integrand function is:
+```math
+f(x, y) = 
+\begin{cases}
+  1, & x^2 + y^2 \lt 1 \\
+  0, & x^2 + y^2 \ge 1 
+\end{cases}
+```
+Integrating over the region from $a=[-1,-1]$ to $b=[1,1]$ gives the exact result of $\pi=3.141593\dots$.
+
+Here's how we can implement this in the ***Numerics*** library:
+```cs
+/// <summary>
+/// Test function: The integral of Pi should equal ~3.14
+/// </summary>
+/// <param name="vals">Array of values.</param>
+public double PI(double[] vals)
+{
+    var x = vals[0];
+    var y = vals[1];
+    return (x * x + y * y < 1) ? 1 : 0;
+}
+```
+Now, let's solve this using Monte Carlo integration. First, we run it with $N=100,000$ iterations:
+```cs
+var a = new double[] { -1, -1 };
+var b = new double[] { 1, 1 };
+var mc = new MonteCarloIntegration(PI, 2, a, b);
+mc.Random = new MersenneTwister(12345); // Set the random number generator for repeatability
+mc.MaxIterations = 100000;
+mc.Integrate();
+var result = mc.Result; // 3.15512
+// Standard Error: 0.005163039594657394
+```
+We see that the result is close but still has a noticeable error. Now, let’s run it again with the default setting, where the maximum iterations are $N=100,000,000$. 
+```cs
+var a = new double[] { -1, -1 };
+var b = new double[] { 1, 1 };
+var mc = new MonteCarloIntegration(PI, 2, a, b);
+mc.Random = new MersenneTwister(12345); // Set the random number generator for repeatability
+mc.Integrate();
+var result = mc.Result; // 3.1412028
+// Standard Error: 0.00051938965808650454
+```
+This result is much closer to the true value of $\pi$. 
+
+Unlike traditional methods, the complexity of Monte Carlo integration grows slowly with the number of dimensions, making it particularly useful for high-dimensional problems. The Monte Carlo approach is simple to implement in higher dimensions and can handle irregular domains and complex integrands. However, it converges slowly; the error decreases as $O \left( \frac{1}{\sqrt{N}} \right)$, meaning to halve the error, you need to quadruple the number of samples. 
 
 ## Adaptive Stratified Sampling
 The Miser integration algorithm is a type of adaptive Monte Carlo method designed for efficient evaluation of multidimensional integrals. It is particularly well-suited for integrands that exhibit regions of high variance, as it allocates more samples to areas where the integrand contributes more to the total integral. The algorithm combines the flexibility of Monte Carlo integration with adaptive subdivision techniques to enhance accuracy and efficiency in complex, high-dimensional problems. 
 
 Key Concepts of the Miser Algorithm:
-1. **Monte Carlo Integration:** The basic idea of Monte Carlo integration is to approximate the value of a multidimensional integral by randomly sampling points in the domain and averaging the function values at those points. However, this approach can be inefficient if the function has regions where the integrand varies significantly, leading to poor convergence.
+1. **Adaptive Subdivision:** Miser improves upon basic Monte Carlo integration by recursively subdividing the integration domain into smaller regions. The algorithm then allocates more samples to the subregions where the integrand has higher variance, focusing computational resources where they are most needed.
 
-2. **Adaptive Subdivision:** Miser improves upon basic Monte Carlo integration by recursively subdividing the integration domain into smaller regions. The algorithm then allocates more samples to the subregions where the integrand has higher variance, focusing computational resources where they are most needed.
-
-3. **Variance-Based Sampling:** The Miser algorithm estimates the variance of the integrand in different subregions. Subregions with higher variance are given a greater proportion of the total samples. This reduces the error by refining the integral in the parts of the domain that contribute the most to the integral’s value.
+2. **Variance-Based Sampling:** The Miser algorithm estimates the variance of the integrand in different subregions. Subregions with higher variance are given a greater proportion of the total samples. This reduces the error by refining the integral in the parts of the domain that contribute the most to the integral’s value.
 
 For more details on the stratified sampling and the Miser algorithm, see [[2]](#2) and [[3]](#3). 
 
