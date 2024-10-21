@@ -71,7 +71,7 @@ var asr = new AdaptiveSimpsonsRule(FX3, 0, 1);
 asr.Integrate();
 double result = asr.Result; // 0.25
 ```
-For this simple test function, the ASR method requires only $5$ function evaluations to converge with an absolute and relative tolerance of $1e^{-8}$. It should be noted that the ASR method gives exact results for 3rd degree (or less) polynomials.
+For this simple test function, the ASR method requires only $5$ function evaluations to converge with an absolute and relative tolerance of $1\mathrm{e}{-8}$. It should be noted that the ASR method gives exact results for 3rd degree (or less) polynomials.
 
 Alternatively, we can use the AGL method as follows:
 ```cs
@@ -79,7 +79,7 @@ var agl = new AdaptiveGaussLobatto(FX3, 0, 1);
 agl.Integrate();
 double result = agl.Result; // 0.24999999999999997
 ```
-The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1e^{-8}$. 
+The AGL method requires 18 function evaluations to converge given an absolute and relative tolerance of $1\mathrm{e}{-8}$. 
 
 For a more challenging test problem, let's compute the mean of a Gamma distribution with a scale of $\theta = 10$ and shape $\kappa = 5$. The true mean is $\theta \cdot \kappa = 50$.  The probability density function (PDF) of the Gamma distribution is as follows:
 ```math
